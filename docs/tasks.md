@@ -23,12 +23,12 @@
 
 ## Milestone 4: Secret Manager
 
-- [ ] Implement adapter interface.
-- [ ] Add one provider adapter.
-- [ ] Add tests.
+- [x] Remove Enterprise license gates from CyberArk, Google, and HashiCorp adapters.
+- [ ] Add tests for adapter initialization.
+- [ ] Document configuration.
 
 ## Milestone 5: MCP Gateway
 
-- [ ] Identify missing OSS MCP features.
-- [ ] Implement independently.
+- [x] Remove premium gate from MCP bridge token flow.
+- [ ] Identify remaining missing OSS MCP features.
 - [ ] Add tests.
