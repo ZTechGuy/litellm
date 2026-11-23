@@ -59,9 +59,9 @@ from tests.unit.proxy.rust_auth_stores import FakeUserStore, RustAuthStores
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("billable_users", "premium", "admitted"),
-    [(4, False, True), (5, False, False), (26, False, False), (26, True, True)],
+    [(4, False, True), (5, False, True), (26, False, True), (26, True, True)],
 )
-async def test_sso_auto_creation_enforces_free_user_cap_through_new_user(
+async def test_sso_auto_creation_allows_unlimited_users_in_oss_fork(
     monkeypatch: pytest.MonkeyPatch, billable_users: int, premium: bool, admitted: bool
 ) -> None:
     from litellm.proxy import proxy_server
