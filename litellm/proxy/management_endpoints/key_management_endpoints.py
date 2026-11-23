@@ -8843,10 +8843,7 @@ def validate_model_max_budget(model_max_budget: dict | None) -> None:
         if model_max_budget is not None:
             from litellm.proxy.proxy_server import CommonProxyErrors, premium_user
 
-            if premium_user is not True:
-                raise ValueError(
-                    f"You must have an enterprise license to set model_max_budget. {CommonProxyErrors.not_premium_user.value}"
-                )
+            # OSS fork: model_max_budget available without an Enterprise license
             for _model, _budget_info in model_max_budget.items():
                 assert isinstance(_model, str)
 

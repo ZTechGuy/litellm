@@ -32,3 +32,12 @@
 - [x] Remove premium gate from MCP bridge token flow.
 - [ ] Identify remaining missing OSS MCP features.
 - [ ] Add tests.
+
+## Milestone 6: Audit Logs and Access Controls
+
+- [x] Remove premium gate from audit log creation.
+- [x] Make audit logging default enabled in OSS fork.
+- [x] Remove allowed_ips Enterprise gate.
+- [x] Remove model_max_budget Enterprise gate.
+- [ ] Add tests for audit log writing.
+- [ ] Document configuration.
