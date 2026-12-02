@@ -1,0 +1,44 @@
+# 1. MOVE THIS TO THE TOP LEVEL
+general_settings:
+  proxy_base_url: "https://router-qa.osai.oaklandschools.net"
+  coordination_redis:
+    host: "litellm_qa_redis"
+    port: 6379
+    username: "admin"
+    password: "os.environ/REDIS_PASSWORD" # resolved from .env (ACL password, no '>' prefix)
+#  use_x_forwarded_for: true
+#  mcp_trusted_proxy_ranges:
+
+# Headroom compression guardrail — LiteLLM POSTs messages to the Headroom
+# sidecar (http://headroom:8787/v1/compress), swaps in the compressed result
+# and forwards to the provider. Top-level `guardrails:` is the v2 schema
+# (litellm_settings.guardrails is the legacy callback shape).
+# Requires in headroom/docker-compose.yml: HEADROOM_COMPRESS_ALLOW_REMOTE=1,
+# a non-loopback bind, and HEADROOM_PROXY_TOKEN matching api_key below.
+guardrails:
+  - guardrail_name: headroom
+    litellm_params:
+      guardrail: headroom
+      mode: pre_call          # compress before the provider call
+      default_on: true        # apply to every request, no per-request opt-in
+      api_base: "http://headroom:8787"
+      api_key: "os.environ/HEADROOM_PROXY_TOKEN"
+      # fail_open = if Headroom is down, log critically and forward
+      # uncompressed instead of 502-ing every model call on this router.
+      unreachable_fallback: fail_open
+      # CCR retrieval markers would need GET /v1/retrieve/{hash}, which
+      # Headroom keeps loopback-only; /v1/compress is marker-free by default,
+      # so there is nothing to retrieve. Keep the tool from being injected.
+      ccr_retrieval: false
+
+# 2. SEPARATED LITELLM CONFIG BLOCK
+litellm_settings:
+  cache: true
+  cache_params:
+    type: redis-semantic
+    similarity_threshold: 0.8
+    supported_call_types: ["all"]
+    redis_semantic_cache_embedding_model: "/bedrock/us-gov-east-1/amazon.titan-embed-text-v2:0"
+    host: "litellm_qa_redis"
+    port: 6379
+    namespace: "litellm.caching.caching"

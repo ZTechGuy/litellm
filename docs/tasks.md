@@ -6,6 +6,7 @@
 - [x] Remove Enterprise license gate from SSO user creation.
 - [x] Remove free SSO 5-user cap.
 - [x] Update SSO user-cap test for OSS behavior.
+- [x] Unlock remaining auth/route gates via global premium flag.
 - [ ] Add role-enforcement tests.
 - [ ] Document configuration.
 
@@ -39,5 +40,6 @@
 - [x] Make audit logging default enabled in OSS fork.
 - [x] Remove allowed_ips Enterprise gate.
 - [x] Remove model_max_budget Enterprise gate.
+- [x] Unlock remaining premium-gated features globally (premium_user forced True).
 - [ ] Add tests for audit log writing.
 - [ ] Document configuration.

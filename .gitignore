@@ -6,6 +6,8 @@ tests/e2e/.fixtures/
 .venv-mutmut
 mutants/
 .env
+deploy/qa/.env
+deploy/qa/data/
 .claude
 CLAUDE.local.md
 .newenv

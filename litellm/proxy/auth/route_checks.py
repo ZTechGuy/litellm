@@ -458,15 +458,10 @@ class RouteChecks:
 
     @staticmethod
     def custom_admin_only_route_check(route: str):
-        from litellm.proxy.proxy_server import general_settings, premium_user
+        from litellm.proxy.proxy_server import general_settings
 
         if "admin_only_routes" in general_settings:
-            if premium_user is not True:
-                verbose_proxy_logger.error(
-                    "Trying to use 'admin_only_routes' this is an Enterprise only feature. %s",
-                    CommonProxyErrors.not_premium_user.value,
-                )
-                return
+            # OSS fork: admin_only_routes available without an Enterprise license
             if route in general_settings["admin_only_routes"]:
                 raise HTTPException(
                     status_code=status.HTTP_403_FORBIDDEN,
@@ -475,15 +470,11 @@ class RouteChecks:
 
     @staticmethod
     def is_allowed_on_proxy(route: str) -> bool:
-        from litellm.proxy.proxy_server import general_settings, premium_user
+        from litellm.proxy.proxy_server import general_settings
 
         if "allowed_routes" not in general_settings:
             return True
-        if premium_user is not True:
-            verbose_proxy_logger.error(
-                "Trying to set allowed_routes. This is an Enterprise feature. %s",
-                CommonProxyErrors.not_premium_user.value,
-            )
+        # OSS fork: allowed_routes available without an Enterprise license
         return route in general_settings["allowed_routes"]
 
     @staticmethod

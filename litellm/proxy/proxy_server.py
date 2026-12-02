@@ -1265,13 +1265,15 @@ except ImportError:
 
 server_root_path: Final = get_server_root_path()
 _license_check = LicenseCheck()
-premium_user: bool = _license_check.is_premium()
+# OSS fork: treat as premium so enterprise-gated features are available without a license
+premium_user: bool = True
 premium_user_data: Optional["EnterpriseLicenseData"] = _license_check.airgapped_license_data
 
 
 def _set_premium_user(is_premium: bool) -> None:
     global premium_user, premium_user_data
-    premium_user = is_premium  # rebind-ok: config load can switch the license in use
+    # OSS fork: always premium regardless of license
+    premium_user = True  # rebind-ok: config load can switch the license in use
     premium_user_data = _license_check.airgapped_license_data  # rebind-ok: tracks the license in use
 
 
