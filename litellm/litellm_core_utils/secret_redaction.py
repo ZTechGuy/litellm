@@ -9,7 +9,7 @@ secrets from strings without depending on the logging-configuration module.
 import re
 import sys
 from functools import lru_cache
-from typing import Final
+from typing import Any, Final
 
 from litellm.constants import MINIMUM_CUSTOM_KEY_LENGTH
 from litellm.rust_bridge import _native, diagnostics
@@ -151,7 +151,7 @@ def _python_redact_tokens(value: str, replacement: str = REDACTED) -> str:
 
 
 @lru_cache(maxsize=1)
-def _token_redactor() -> _native.NativeTokenRedactor:
+def _token_redactor() -> Any:
     characters: Final = "".join(map(chr, range(128, sys.maxunicode + 1)))
     word_ranges: Final = tuple((match.start() + 128, match.end() + 127) for match in re.finditer(r"\w+", characters))
     return _native.NativeTokenRedactor(MINIMUM_CUSTOM_KEY_LENGTH, word_ranges)
@@ -163,9 +163,11 @@ def redact_tokens(value: str, replacement: str = REDACTED) -> str:
         return _python_redact_tokens(value, replacement)
     if len(value) < _MINIMUM_TOKEN_LENGTH:
         return value
+    if not hasattr(_native, "NativeTokenRedactor"):
+        return _python_redact_tokens(value, replacement)
     try:
         redacted: Final = _token_redactor().redact(value, replacement)
-    except UnicodeEncodeError:
+    except (UnicodeEncodeError, AttributeError):
         return _python_redact_tokens(value, replacement)
     return value if redacted is None else redacted
 

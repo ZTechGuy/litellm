@@ -41,7 +41,7 @@ import {
 
 const SEARCH_DEBOUNCE_WAIT_MS = 200;
 const DEFAULT_PAGE_SIZE = 50;
-const MAX_PAGE_SIZE = 100;
+const MAX_PAGE_SIZE = 500;
 const MAX_PAGE = 100_000;
 
 const MODEL_VIEW_MODES = ["current_team", "all"] as const satisfies readonly ModelViewMode[];

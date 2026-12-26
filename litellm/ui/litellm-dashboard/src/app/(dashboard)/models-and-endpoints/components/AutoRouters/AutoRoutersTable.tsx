@@ -18,7 +18,7 @@ interface AutoRoutersTableProps {
   onDeleteClick: (row: AutoRouterRow) => void;
 }
 
-const PAGE_SIZE_OPTIONS = [10, 25, 50];
+const PAGE_SIZE_OPTIONS = [10, 25, 50, 100, 200];
 
 const DEFAULT_SORTING: SortingState = [
   { id: "createdAt", desc: true },

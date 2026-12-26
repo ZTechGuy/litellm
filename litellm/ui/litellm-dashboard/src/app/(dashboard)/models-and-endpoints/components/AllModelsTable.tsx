@@ -220,7 +220,7 @@ export function AllModelsTable({
       pagination={pagination}
       onPaginationChange={onPaginationChange}
       rowCount={rowCount}
-      pageSizeOptions={[10, 25, 50]}
+      pageSizeOptions={[10, 25, 50, 100, 200, 500]}
       filterMode="server"
       columnFilters={columnFilters}
       onColumnFiltersChange={onColumnFiltersChange}

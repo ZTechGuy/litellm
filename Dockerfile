@@ -3,7 +3,10 @@ FROM python:3.12-slim AS builder
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential python3-dev openssl libsndfile1 nodejs npm git curl \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable \
+    && . $HOME/.cargo/env \
+    && rustc --version && cargo --version
 
 COPY --from=ghcr.io/astral-sh/uv:0.11.7 /uv /usr/local/bin/uv
 COPY --from=ghcr.io/astral-sh/uv:0.11.7 /uvx /usr/local/bin/uvx
@@ -13,7 +16,9 @@ COPY . /app
 
 ENV UV_PROJECT_ENVIRONMENT=/app/.venv \
     UV_LINK_MODE=copy \
-    PATH="/app/.venv/bin:${PATH}"
+    PRISMA_BINARY_CACHE_DIR=/app/prisma-binaries \
+    PYTHONPATH="/app/.github/packaging:${PYTHONPATH}" \
+    PATH="/root/.cargo/bin:/app/.venv/bin:${PATH}"
 
 RUN uv sync --frozen --no-install-project --no-install-workspace --no-default-groups --no-editable \
     --extra proxy --extra proxy-runtime --extra extra_proxy --extra semantic-router \
@@ -21,11 +26,14 @@ RUN uv sync --frozen --no-install-project --no-install-workspace --no-default-gr
 
 RUN if [ -f litellm/deploy/docker/build_admin_ui.sh ]; then sed -i 's/\r$//' litellm/deploy/docker/build_admin_ui.sh && chmod +x litellm/deploy/docker/build_admin_ui.sh && ./litellm/deploy/docker/build_admin_ui.sh; fi
 
-RUN uv sync --frozen --no-default-groups --no-editable \
-    --extra proxy --extra proxy-runtime --extra extra_proxy --extra semantic-router \
-    --python python3 2>&1 | tail -5 || true
+# Rust extension is pre-built on host and included in source tree.
+# Set PYTHONPATH so the litellm package is importable without installation.
+ENV PYTHONPATH="/app:${PYTHONPATH}"
+# Create a wrapper for the litellm CLI (entrypoint expects 'litellm' command).
+RUN printf '#!/bin/sh\nexec python -c "from litellm import run_server; run_server()" "$@"\n' > /usr/local/bin/litellm && chmod +x /usr/local/bin/litellm
 
-RUN prisma generate --schema=/app/litellm/proxy/schema.prisma 2>&1 | tail -5 || true
+RUN PRISMA_BINARY_CACHE_DIR=/app/prisma-binaries prisma generate --schema=/app/litellm/proxy/schema.prisma 2>&1 | tail -5 || true
+RUN PRISMA_BINARY_CACHE_DIR=/app/prisma-binaries prisma py fetch 2>&1 | tail -5 || true
 
 FROM python:3.12-slim AS runtime
 WORKDIR /app
@@ -33,9 +41,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     bash openssl tzdata nodejs npm python3 libsndfile1 \
     && rm -rf /var/lib/apt/lists/*
 
+# Copy prisma binaries from the pre-built image for the query engine.
+COPY --from=docker.litellm.ai/berriai/litellm:main-stable /opt/prisma /opt/prisma
+
 COPY --from=builder /app /app
-ENV PATH="/app/.venv/bin:${PATH}"
+ENV PYTHONPATH="/app:/app/litellm/proxy-extras:${PYTHONPATH}" \
+    PRISMA_BINARY_CACHE_DIR=/app/prisma-binaries \
+    PRISMA_CLI_PATH=/app/prisma-binaries/node_modules/.bin/prisma \
+    PRISMA_CLI_QUERY_ENGINE_TYPE=binary \
+    PRISMA_OFFLINE_MODE=true \
+    PATH="/app/.venv/bin:${PATH}"
 EXPOSE 4000
+RUN printf '#!/bin/sh\nexec python -c "from litellm import run_server; run_server()" "$@"\n' > /usr/local/bin/litellm && chmod +x /usr/local/bin/litellm
 RUN chmod +x /app/litellm/deploy/docker/docker-entrypoint.sh
 ENTRYPOINT ["/app/litellm/deploy/docker/docker-entrypoint.sh"]
-CMD ["--port", "4000"]
+CMD ["--config", "/app/config.yaml", "--port", "4000"]
