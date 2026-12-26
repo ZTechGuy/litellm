@@ -2,11 +2,15 @@ FROM python:3.12-slim AS builder
 
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential python3-dev openssl libsndfile1 nodejs npm git curl \
+    build-essential python3-dev openssl libsndfile1 git curl xz-utils \
     && rm -rf /var/lib/apt/lists/* \
     && curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable \
     && . $HOME/.cargo/env \
-    && rustc --version && cargo --version
+    && rustc --version && cargo --version \
+    && curl -fsSL https://nodejs.org/dist/v24.14.1/node-v24.14.1-linux-x64.tar.xz -o /tmp/node.tar.xz \
+    && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
+    && rm /tmp/node.tar.xz \
+    && node --version && npm --version
 
 COPY --from=ghcr.io/astral-sh/uv:0.11.7 /uv /usr/local/bin/uv
 COPY --from=ghcr.io/astral-sh/uv:0.11.7 /uvx /usr/local/bin/uvx
@@ -39,8 +43,11 @@ RUN PRISMA_BINARY_CACHE_DIR=/app/prisma-binaries prisma py fetch 2>&1 | tail -5 
 FROM python:3.12-slim AS runtime
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    bash openssl tzdata nodejs npm python3 libsndfile1 \
-    && rm -rf /var/lib/apt/lists/*
+    bash openssl tzdata python3 libsndfile1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && curl -fsSL https://nodejs.org/dist/v24.14.1/node-v24.14.1-linux-x64.tar.xz -o /tmp/node.tar.xz \
+    && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
+    && rm /tmp/node.tar.xz
 
 # Copy prisma binaries from the pre-built image for the query engine.
 COPY --from=docker.litellm.ai/berriai/litellm:main-stable /opt/prisma /opt/prisma
