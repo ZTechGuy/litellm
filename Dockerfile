@@ -43,7 +43,7 @@ RUN PRISMA_BINARY_CACHE_DIR=/app/prisma-binaries prisma py fetch 2>&1 | tail -5 
 FROM python:3.12-slim AS runtime
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    bash openssl tzdata python3 libsndfile1 curl \
+    bash openssl tzdata python3 libsndfile1 curl xz-utils \
     && rm -rf /var/lib/apt/lists/* \
     && curl -fsSL https://nodejs.org/dist/v24.14.1/node-v24.14.1-linux-x64.tar.xz -o /tmp/node.tar.xz \
     && tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 \
