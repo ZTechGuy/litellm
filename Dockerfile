@@ -25,7 +25,7 @@ RUN uv sync --frozen --no-install-project --no-install-workspace --no-default-gr
     --python python3 2>&1 | tail -5 || pip install -e ".[proxy]"
 
 # Build the admin UI from source
-RUN cd /app/litellm/ui/litellm-dashboard && npm install --legacy-peer-deps 2>&1 | tail -3 && npm run build 2>&1 | tail -5 && rm -rf /app/litellm/proxy/_experimental/out && mkdir -p /app/litellm/proxy/_experimental/out && cp -r /app/litellm/ui/litellm-dashboard/out/* /app/litellm/proxy/_experimental/out/ && echo "UI build complete"
+RUN cd /app/litellm/ui/litellm-dashboard && npm install --legacy-peer-deps && npm run build && rm -rf /app/litellm/proxy/_experimental/out && mkdir -p /app/litellm/proxy/_experimental/out && cp -r /app/litellm/ui/litellm-dashboard/out/* /app/litellm/proxy/_experimental/out/ && echo "UI build complete"
 
 # Rust extension is pre-built on host and included in source tree.
 # Set PYTHONPATH so the litellm package is importable without installation.
